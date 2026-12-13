@@ -488,18 +488,18 @@
     </footer>
 
     <script>
-      // === PENGATURAN UTAMA (UBAH DI SINI JIKA PERLU) ===
+      // === PENGATURAN UTAMA ===
       const CONFIG = {
-        WA_NUMBER: '6287820182870', // Nomor WhatsApp Anda (format 62...)
+        WA_NUMBER: '6287820182870',
         DEMO_APP_URL: 'https://alumni-n-komunitas-app.dwipriyono1970.workers.dev',
-        KOMISI_PER_GRUP: 350000, // Estimasi komisi/margin per grup per tahun (Rp)
-        EXTRA_PER_GRUP: 300000,  // Estimasi tambahan kelola banner/input per grup per tahun (Rp)
+        LEAD_GAS_URL: 'TEMPEL_URL_WEB_APP_EXEC_BARU_DISINI', // Kosongkan jika hanya ingin langsung ke WA
+        KOMISI_PER_GRUP: 350000,
+        EXTRA_PER_GRUP: 300000,
       };
 
       const btnDemoHero = document.getElementById('btnDemoHero');
       if (btnDemoHero) btnDemoHero.href = CONFIG.DEMO_APP_URL;
 
-      // Simulasi Cuan Interaktif
       const simSlider = document.getElementById('simSlider');
       const simGroupsLabel = document.getElementById('simGroupsLabel');
       const simAnnual = document.getElementById('simAnnual');
@@ -519,7 +519,6 @@
       simSlider.addEventListener('input', updateSim);
       updateSim();
 
-      // Kirim Form Langsung ke WhatsApp Anda
       document.getElementById('leadForm').addEventListener('submit', function (e) {
         e.preventDefault();
         const nama = document.getElementById('fNama').value.trim();
@@ -527,6 +526,18 @@
         const jenis = document.getElementById('fJenis').value;
         const catatan = document.getElementById('fCatatan').value.trim();
 
+        // 1. Catat otomatis ke Google Sheet jika LEAD_GAS_URL diisi
+        if (CONFIG.LEAD_GAS_URL && CONFIG.LEAD_GAS_URL.indexOf('https://script.google.com/') === 0) {
+          fetch(CONFIG.LEAD_GAS_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            keepalive: true,
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ nama, kota, jenis, catatan }),
+          }).catch(function () {});
+        }
+
+        // 2. Lanjut ke WhatsApp Anda
         const pesan =
           'Assalamualaikum Tim App, saya tertarik bergabung jadi Koordinator untuk cari cuan berulang dari grup di HP saya:\n\n' +
           'Nama: ' + nama + '\n' +
@@ -535,8 +546,9 @@
           (catatan ? '\nCatatan: ' + catatan : '') +
           '\n\nMohon info lengkap skema koordinator dan paket aktivasi domainnya. Terima kasih.';
 
-        window.location.href = 'https://wa.me/' + CONFIG.WA_NUMBER + '?text=' + encodeURIComponent(pesan);
+        setTimeout(function () {
+          window.location.href = 'https://wa.me/' + CONFIG.WA_NUMBER + '?text=' + encodeURIComponent(pesan);
+        }, 350);
       });
-    </script>
-  </body>
+    </script>  </body>
 </html>
