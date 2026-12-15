@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kartu Nama Digital — Cuan-dari-Hp</title>
+  <meta name="description" content="Kartu Nama Resmi Cuan-dari-Hp — Portal Digital Alumni & Komunitas (https://cuan-dari-hp.my.id)" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    :root {
+      --emerald-950: #042b24;
+      --emerald-900: #063b33;
+      --emerald-800: #094e43;
+      --emerald-700: #0d6658;
+      --gold-400: #facc15;
+      --gold-500: #eab308;
+      --mint-200: #a7f3d0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--emerald-950) 0%, var(--emerald-900) 55%, #07302a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand span { color: var(--gold-400); }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .btn-gold { background: var(--gold-400); color: var(--emerald-950); }
+    .btn-outline {
+      background: rgba(255,255,255,0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .btn-emerald {
+      background: #10b981;
+      color: #03261f;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .card-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .card-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mint-200);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .card-label small {
+      color: rgba(255,255,255,0.65);
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    canvas.preview {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      background: var(--emerald-950);
+    }
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .card-actions .btn { flex: 1; }
+
+    .panel {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+    .panel h2 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: var(--gold-400);
+    }
+    .panel p.sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--mint-200);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(4, 43, 36, 0.75);
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus {
+      border-color: var(--gold-400);
+    }
+    .download-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .note {
+      font-size: 12px;
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      header, .panel, .card-label, .card-actions, .note { display: none !important; }
+      .grid-cards { display: block; }
+      .card-box { border: none; padding: 0; margin-bottom: 12mm; background: transparent; page-break-inside: avoid; }
+      canvas.preview {
+        width: 90mm !important;
+        height: 55mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        border: 0.2mm solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Cuan<span>-dari-Hp</span> <small style="font-size:13px;font-weight:500;color:#a7f3d0;">· Name Card Generator</small></div>
+      <div class="header-actions">
+        <a class="btn btn-gold" href="https://cuan-dari-hp.my.id" target="_blank" rel="noopener">Buka Web cuan-dari-hp.my.id ↗</a>
+        <button class="btn btn-outline" onclick="downloadVCard()">Simpan Kontak (.vcf)</button>
+        <button class="btn btn-outline" onclick="window.print()">Cetak Ukuran 9×5,5 cm</button>
+      </div>
+    </header>
+
+    <div class="grid-cards">
+      <div class="card-box">
+        <div class="card-label">
+          <span>Sisi Depan (Front)</span>
+          <small>Ukuran cetak 9 × 5,5 cm · 300 DPI</small>
+        </div>
+        <canvas id="frontCanvas" class="preview" width="1063" height="650"></canvas>
+        <div class="card-actions">
+          <button class="btn btn-gold" onclick="downloadCanvas('frontCanvas', 'NameCard-CuanDariHp-Depan.png')">⬇ Download Depan (PNG HD)</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="card-label">
+          <span>Sisi Belakang + QR Asli (Back)</span>
+          <small>Coba scan pakai kamera HP!</small>
+        </div>
+        <canvas id="backCanvas" class="preview" width="1063" height="650"></canvas>
+        <div class="card-actions">
+          <button class="btn btn-gold" onclick="downloadCanvas('backCanvas', 'NameCard-CuanDariHp-Belakang-QR.png')">⬇ Download Belakang + QR (PNG HD)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Sesuaikan Data Kartu Nama (Otomatis Update)</h2>
+      <p class="sub">Kosongkan kolom Nama jika ingin tampilan kartu brand umum. Bisa dipakai juga untuk membuat kartu nama bagi setiap Koordinator Anda.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="inpNama">Nama (Opsional)</label>
+          <input id="inpNama" type="text" placeholder="Contoh: Dwi Priyono" value="" />
+        </div>
+        <div class="field">
+          <label for="inpJabatan">Jabatan / Peran</label>
+          <input id="inpJabatan" type="text" placeholder="Contoh: Founder / Koordinator Portal Digital" value="Koordinator Portal Digital" />
+        </div>
+        <div class="field">
+          <label for="inpWa">Nomor WhatsApp</label>
+          <input id="inpWa" type="text" value="0878-2018-2870" />
+        </div>
+        <div class="field">
+          <label for="inpExtra">Email atau Kota</label>
+          <input id="inpExtra" type="text" value="dwipriyono1970@gmail.com" />
+        </div>
+        <div class="field">
+          <label for="inpUrl">Link Tujuan QR Code</label>
+          <input id="inpUrl" type="text" value="https://cuan-dari-hp.my.id" />
+        </div>
+      </div>
+
+      <div class="download-bar">
+        <button class="btn btn-emerald" onclick="downloadCombined()">⬇ Download Gabung Depan + Belakang (Siap Share WA)</button>
+        <button class="btn btn-outline" onclick="resetDefault()">Reset Standar</button>
+      </div>
+    </div>
+
+    <p class="note">Resolusi PNG HD 1063 × 650 px (standar kartu nama Indonesia 9 × 5,5 cm pada 300 DPI). QR Code aktif & langsung mengarah ke https://cuan-dari-hp.my.id</p>
+  </div>
+
+  <script>
+    const W = 1063;
+    const H = 650;
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function getFormData() {
+      const urlRaw = (document.getElementById('inpUrl').value || 'https://cuan-dari-hp.my.id').trim();
+      const displayUrl = urlRaw.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      return {
+        nama: document.getElementById('inpNama').value.trim(),
+        jabatan: document.getElementById('inpJabatan').value.trim(),
+        wa: document.getElementById('inpWa').value.trim() || '0878-2018-2870',
+        extra: document.getElementById('inpExtra').value.trim(),
+        url: urlRaw,
+        displayUrl: displayUrl || 'cuan-dari-hp.my.id'
+      };
+    }
+
+    function drawBackground(ctx) {
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, '#042b24');
+      grad.addColorStop(0.55, '#063b33');
+      grad.addColorStop(1, '#0a5246');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft gold corner glow
+      const glow1 = ctx.createRadialGradient(W - 120, 80, 10, W - 120, 80, 380);
+      glow1.addColorStop(0, 'rgba(250, 204, 21, 0.14)');
+      glow1.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = glow1;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft emerald glow bottom-left
+      const glow2 = ctx.createRadialGradient(120, H - 60, 10, 120, H - 60, 340);
+      glow2.addColorStop(0, 'rgba(16, 185, 129, 0.16)');
+      glow2.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = glow2;
+      ctx.fillRect(0, 0, W, H);
+
+      // Minimalist geometric gold accent lines on right
+      ctx.save();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(W - 260 + i * 42, 0);
+        ctx.lineTo(W + 40 + i * 42, H);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Top gold accent bar
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(0, 0, W, 8);
+    }
+
+    function drawLogo(ctx, x, y, size) {
+      ctx.save();
+      ctx.font = `800 ${size}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('Cuan', x, y);
+      const w1 = ctx.measureText('Cuan').width;
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('-dari-Hp', x + w1, y);
+      ctx.restore();
+    }
+
+    function drawPill(ctx, x, y, text, bg, color, fontSize, padX, padY, borderColor) {
+      ctx.save();
+      ctx.font = `700 ${fontSize}px "Segoe UI", system-ui, -apple-system, sans-serif`;
+      const tw = ctx.measureText(text).width;
+      const pw = tw + padX * 2;
+      const ph = fontSize + padY * 2;
+      roundRect(ctx, x, y, pw, ph, ph / 2);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      if (borderColor) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + padX, y + ph / 2 + 1);
+      ctx.restore();
+      return pw;
+    }
+
+    function drawFront(ctx, d) {
+      drawBackground(ctx);
+
+      // Brand Logo Top-Left
+      drawLogo(ctx, 64, 96, 46);
+
+      // Subtitle Pill under brand
+      drawPill(
+        ctx, 64, 114,
+        'PORTAL DIGITAL ALUMNI & KOMUNITAS',
+        'rgba(250, 204, 21, 0.14)',
+        '#facc15',
+        14, 16, 7,
+        'rgba(250, 204, 21, 0.4)'
+      );
+
+      // Top-right badge
+      ctx.save();
+      ctx.font = '700 14px "Segoe UI", system-ui, sans-serif';
+      const rightTag = 'MODAL HP & KUOTA';
+      const rtw = ctx.measureText(rightTag).width + 32;
+      drawPill(
+        ctx, W - 64 - rtw, 58,
+        rightTag,
+        'rgba(255,255,255,0.08)',
+        '#a7f3d0',
+        14, 16, 8,
+        'rgba(255,255,255,0.18)'
+      );
+      ctx.restore();
+
+      if (d.nama) {
+        // Headline slightly compact to make room for personal name
+        ctx.font = '800 38px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('Ubah Grup WA Jadi ', 64, 224);
+        const hw = ctx.measureText('Ubah Grup WA Jadi ').width;
+        ctx.fillStyle = '#facc15';
+        ctx.fillText('Cuan Bulanan', 64 + hw, 224);
+        ctx.fillText('& Tahunan Berulang!', 64, 272);
+
+        // Personal Name Block
+        ctx.fillStyle = '#facc15';
+        roundRect(ctx, 64, 314, 6, 76, 3);
+        ctx.fill();
+
+        ctx.font = '800 32px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(d.nama, 86, 348);
+
+        ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillText(d.jabatan || 'Koordinator Portal Digital', 86, 382);
+
+        // Feature Pills Row
+        let fx = 64;
+        const fy = 424;
+        fx += drawPill(ctx, fx, fy, '✓ Iklan Banner Bulanan', 'rgba(255,255,255,0.08)', '#ffffff', 16, 16, 9, 'rgba(255,255,255,0.15)') + 12;
+        fx += drawPill(ctx, fx, fy, '✓ Perpanjangan Tahunan', 'rgba(255,255,255,0.08)', '#ffffff', 16, 16, 9, 'rgba(255,255,255,0.15)') + 12;
+        drawPill(ctx, fx, fy, '✓ Sistem Terima Beres', 'rgba(255,255,255,0.08)', '#ffffff', 16, 16, 9, 'rgba(255,255,255,0.15)');
+      } else {
+        // Brand-focused Hero Card
+        ctx.font = '800 48px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('Ubah Grup WA Jadi', 64, 240);
+        ctx.fillStyle = '#facc15';
+        ctx.fillText('Cuan Bulanan & Tahunan', 64, 302);
+
+        ctx.font = '500 21px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#d1fae5';
+        ctx.fillText('Portal direktori & etalase komunitas siap jalan tanpa coding — lengkap dengan perjanjian resmi.', 64, 352);
+
+        // Feature Pills Row
+        let fx = 64;
+        const fy = 398;
+        fx += drawPill(ctx, fx, fy, '✓ Iklan Banner Bulanan', 'rgba(255,255,255,0.09)', '#ffffff', 17, 18, 10, 'rgba(255,255,255,0.16)') + 14;
+        fx += drawPill(ctx, fx, fy, '✓ Perpanjangan Tahunan', 'rgba(255,255,255,0.09)', '#ffffff', 17, 18, 10, 'rgba(255,255,255,0.16)') + 14;
+        drawPill(ctx, fx, fy, '✓ Resmi & Terima Beres', 'rgba(255,255,255,0.09)', '#ffffff', 17, 18, 10, 'rgba(255,255,255,0.16)');
+      }
+
+      // Bottom Divider
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(64, 502);
+      ctx.lineTo(W - 64, 502);
+      ctx.stroke();
+
+      // Gold Website CTA Pill (Bottom-Left)
+      drawPill(ctx, 64, 526, d.displayUrl, '#facc15', '#042b24', 25, 30, 15, null);
+
+      // Contact Info (Bottom-Right)
+      ctx.save();
+      ctx.textAlign = 'right';
+      ctx.font = '800 26px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('WhatsApp: ' + d.wa, W - 64, d.extra ? 554 : 566);
+
+      if (d.extra) {
+        ctx.font = '500 18px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#a7f3d0';
+        ctx.fillText(d.extra, W - 64, 586);
+      }
+      ctx.restore();
+    }
+
+    function drawRealQR(ctx, text, x, y, size) {
+      if (typeof qrcode === 'undefined') {
+        ctx.fillStyle = '#042b24';
+        ctx.font = '700 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Aktifkan internet untuk QR', x + size / 2, y + size / 2);
+        return;
+      }
+      const qr = qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const count = qr.getModuleCount();
+      const cell = size / count;
+
+      ctx.fillStyle = '#042b24';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor(x + c * cell),
+              Math.floor(y + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+    }
+
+    function drawBack(ctx, d) {
+      drawBackground(ctx);
+
+      // Subtle gold inner border
+      roundRect(ctx, 28, 28, W - 56, H - 56, 20);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Left column content
+      drawLogo(ctx, 74, 108, 40);
+
+      ctx.font = '800 36px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('Scan QR untuk Lihat', 74, 186);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('Simulasi Cuan & Demo Live', 74, 232);
+
+      // 3 numbered benefit rows
+      const items = [
+        'Cuan Bulanan dari Iklan Banner Komunitas',
+        'Cuan Tahunan Berulang saat Perpanjangan',
+        'Resmi & Aman — Ada Perjanjian Kerjasama'
+      ];
+      items.forEach((txt, idx) => {
+        const cy = 294 + idx * 54;
+        ctx.beginPath();
+        ctx.arc(90, cy - 6, 15, 0, Math.PI * 2);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+
+        ctx.save();
+        ctx.font = '800 17px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#042b24';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), 90, cy - 5);
+        ctx.restore();
+
+        ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#ecfdf5';
+        ctx.fillText(txt, 118, cy);
+      });
+
+      // Bottom-left web & WA
+      ctx.font = '700 14px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('KUNJUNGI WEBSITE RESMI:', 74, 488);
+
+      ctx.font = '800 28px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(d.url, 74, 526);
+
+      ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#a7f3d0';
+      ctx.fillText('WhatsApp: ' + d.wa, 74, 566);
+
+      // Right column: White QR Card with generous quiet zone
+      const cardX = 646;
+      const cardY = 96;
+      const cardW = 340;
+      const cardH = 414;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.4)';
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+      roundRect(ctx, cardX, cardY, cardW, cardH, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
+
+      // Draw crisp real QR code (280x280 centered with 30px white quiet zone)
+      drawRealQR(ctx, d.url, cardX + 30, cardY + 28, 280);
+
+      // Caption inside white QR card
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.font = '800 22px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#042b24';
+      ctx.fillText('SCAN DI SINI', cardX + cardW / 2, cardY + 348);
+
+      ctx.font = '700 17px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#0d6658';
+      ctx.fillText(d.displayUrl, cardX + cardW / 2, cardY + 380);
+
+      // Hint below white card
+      ctx.font = '600 17px "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('Arahkan Kamera HP Anda ↑', cardX + cardW / 2, cardY + cardH + 42);
+      ctx.restore();
+    }
+
+    function renderAll() {
+      const data = getFormData();
+      const fCtx = document.getElementById('frontCanvas').getContext('2d');
+      const bCtx = document.getElementById('backCanvas').getContext('2d');
+      drawFront(fCtx, data);
+      drawBack(bCtx, data);
+    }
+
+    function downloadCanvas(canvasId, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = document.getElementById(canvasId).toDataURL('image/png', 1.0);
+      link.click();
+    }
+
+    function downloadCombined() {
+      const comb = document.createElement('canvas');
+      comb.width = 1183;
+      comb.height = 1480;
+      const ctx = comb.getContext('2d');
+
+      ctx.fillStyle = '#031f1a';
+      ctx.fillRect(0, 0, comb.width, comb.height);
+
+      ctx.drawImage(document.getElementById('frontCanvas'), 60, 60);
+      ctx.drawImage(document.getElementById('backCanvas'), 60, 770);
+
+      const link = document.createElement('a');
+      link.download = 'NameCard-CuanDariHp-Depan-Belakang.png';
+      link.href = comb.toDataURL('image/png', 1.0);
+      link.click();
+    }
+
+    function downloadVCard() {
+      const d = getFormData();
+      const tel = d.wa.replace(/[^0-9+]/g, '');
+      const vcf = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'FN:' + (d.nama ? d.nama + ' - Cuan-dari-Hp' : 'Cuan-dari-Hp (Portal Digital)'),
+        'ORG:Cuan-dari-Hp',
+        'TITLE:' + (d.jabatan || 'Koordinator Portal Digital'),
+        'TEL;TYPE=CELL:' + tel,
+        d.extra && d.extra.includes('@') ? 'EMAIL:' + d.extra : '',
+        'URL:' + d.url,
+        'END:VCARD'
+      ].filter(Boolean).join('\r\n');
+
+      const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Cuan-dari-Hp.vcf';
+      link.click();
+    }
+
+    function resetDefault() {
+      document.getElementById('inpNama').value = '';
+      document.getElementById('inpJabatan').value = 'Koordinator Portal Digital';
+      document.getElementById('inpWa').value = '0878-2018-2870';
+      document.getElementById('inpExtra').value = 'dwipriyono1970@gmail.com';
+      document.getElementById('inpUrl').value = 'https://cuan-dari-hp.my.id';
+      renderAll();
+    }
+
+    ['inpNama', 'inpJabatan', 'inpWa', 'inpExtra', 'inpUrl'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderAll);
+    });
+
+    window.addEventListener('load', renderAll);
+  </script>
+</body>
+</html>
